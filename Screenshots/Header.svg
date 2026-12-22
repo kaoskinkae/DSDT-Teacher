@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1120" height="232" viewBox="0 0 1120 232">
+<defs>
+<linearGradient id="bg"><stop stop-color="#08192d"/><stop offset=".62" stop-color="#073c57"/><stop offset="1" stop-color="#33317b"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1" fill="#6aecda" opacity=".21"/></pattern>
+<clipPath id="frame"><rect width="1120" height="232" rx="22"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="1120" height="232" fill="url(#bg)"/><rect width="1120" height="232" fill="url(#dots)"/>
+<g transform="translate(-159 0)" font-family="Helvetica Neue,Arial,sans-serif">
+<text x="217" y="61" fill="#6be7d6" font-size="16" font-weight="700" letter-spacing="3">KAOSKINKAE  ·  macOS</text>
+<text x="215" y="135" fill="#f3f8ff" font-weight="bold" font-size="63" letter-spacing="-2">DSDT-<tspan fill="#6be7d6">Teacher</tspan></text>
+<text x="217" y="177" fill="#c4d6e5" font-size="24">ACPI  ·  DSDT  ·  ASL  ·  MaciASL  ·  Codex</text>
+</g>
+<g stroke="#70e7d5" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(823 12) scale(2.08)">
+<path fill-rule="evenodd" d="M37 48C12 43 14 9 40 6C61 3 75 19 70 39C69 49 81 49 89 34C96 21 102 37 88 50Q79 59 65 56C75 68 97 55 96 77Q94 88 87 88C94 71 76 80 61 68C66 79 79 85 67 96Q67 87 55 80L48 68C47 79 29 86 41 96C20 94 27 76 35 65C21 73 12 68 15 85C-1 75 8 61 22 59L31 55C20 56 10 46 5 61C0 44 14 41 25 46Q32 50 37 48ZM51 29a6 6 0 1 0 12 0a6 6 0 1 0 -12 0"/>
+<path d="M24 18Q35 4 54 11 M30 23Q36 15 43 15 M44 44Q53 51 65 47 M52 54Q61 63 77 63 M46 56Q38 70 40 77 M39 52Q29 62 19 62 M68 52Q81 56 92 42" stroke-width=".75"/>
+<circle cx="57.5" cy="29" r="2" fill="#70e7d5"/><circle cx="34" cy="36" r="1.5"/><circle cx="29" cy="32" r="1"/>
+</g></g><g><circle cx="640" cy="116" r="8" fill="#54eeba"/><circle cx="670" cy="116" r="8" fill="#ffc15b"/><circle cx="700" cy="116" r="8" fill="#ff647f"/></g></g></svg>
+
