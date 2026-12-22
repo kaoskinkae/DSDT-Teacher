@@ -6,13 +6,23 @@
 
 ![Lección de ejemplo con el original en rojo y la propuesta en verde](Screenshots/Lesson.png)
 
-## ¿Seguimos con las auditorías de DSDT ya preparados?
+## ¿Te ayuda a aprender? ¿Lo aplicarías a los SSDT?
 
-El siguiente paso que proponemos a la comunidad es comparar la tabla original de un equipo con una versión preparada por terceros para ese mismo equipo. La auditoría debería explicar qué se añadió, eliminó o modificó, qué efecto se busca y qué falta comprobar.
+Aunque ya no edites el DSDT completo, nos interesa tu opinión. [Prueba la primera lección](#prueba-la-primera-lección) y mira si, al terminar, puedes explicar con tus palabras **por qué se propone el cambio y qué comprobarías antes de aceptarlo**.
+
+Podríamos adaptar el profesor para revisar y mejorar SSDT. Por ejemplo, una lección podría mostrar cómo comprobar si la ruta de un dispositivo coincide con la del equipo y qué pasaría si apuntara a otro lugar.
+
+**[Deja tu opinión en el debate de la comunidad](https://github.com/kaoskinkae/DSDT-Teacher/issues/1)**. ¿Qué parte de la explicación mejorarías? ¿Qué caso de SSDT te gustaría resolver paso a paso?
+
+[English · Share your feedback on the lesson and SSDT support](https://github.com/kaoskinkae/DSDT-Teacher/issues/1)
+
+## Otra propuesta para la comunidad · Auditorías de DSDT ya preparados
+
+Otra posibilidad es comparar la tabla original de un equipo con una versión preparada por terceros para ese mismo equipo. La auditoría debería explicar qué se añadió, eliminó o modificó, qué efecto se busca y qué falta comprobar.
 
 Por ejemplo, si un parche cambia una llamada a un método, el informe debería mostrar ambas versiones, localizar la definición del método en las tablas ACPI disponibles y señalar si hay evidencia suficiente para justificar el cambio. Si falta una SSDT, esa duda debe quedar visible.
 
-**La auditoría todavía es una propuesta.** Hemos pausado el desarrollo para escuchar a la comunidad. [Cuéntanos qué revisarías primero](https://github.com/kaoskinkae/DSDT-Teacher/issues/new) y qué información necesitarías para decidir si conservar un cambio. Puedes describir el caso sin publicar tablas privadas ni identificadores del equipo.
+**La auditoría todavía es una propuesta.** Hemos pausado el desarrollo para escuchar a la comunidad. [Cuéntanos qué revisarías primero](https://github.com/kaoskinkae/DSDT-Teacher/issues/1) y qué información necesitarías para decidir si conservar un cambio. Puedes describir el caso sin publicar tablas privadas ni identificadores del equipo.
 
 ## Prueba la primera lección
 
@@ -38,6 +48,6 @@ La lección guiada reconoce un caso concreto de `GPLD`. Prueba una llamada con d
 
 DSDT-Teacher is a macOS teaching prototype. Open the fictional sample above, inspect the first iASL error and replay a proposed edit before accepting or discarding it. Only one guided pattern is implemented. The example is intentionally invalid and must never be deployed.
 
-**Should we build an audit mode for pre-patched DSDTs?** We would compare the original and modified tables from the same machine, explain each edit and flag missing evidence. Development is paused while we gather [community feedback](https://github.com/kaoskinkae/DSDT-Teacher/issues/new).
+**Did the lesson help you explain the edit and decide what to verify?** Even if you no longer edit a full DSDT, we would like to know which SSDT you would like to review or improve step by step. SSDT lessons and audits of pre-patched DSDTs are both proposals. We would compare the original and modified tables from the same machine, explain each edit and flag missing evidence. Development is paused while we gather [community feedback](https://github.com/kaoskinkae/DSDT-Teacher/issues/1).
 
 Created by [kaoskinkae](https://github.com/kaoskinkae) with coding assistance from Codex.
