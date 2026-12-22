@@ -1,0 +1,5 @@
+.DS_Store
+*.app/
+*.aml
+*.dsl
+!Examples/Lesson.dsl
