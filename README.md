@@ -1,6 +1,10 @@
 ![DSDT-Teacher](Screenshots/Header.svg)
 
+![En construcción · Versión 0.1 en desarrollo](Screenshots/Construction.svg)
+
 # DSDT-Teacher
+
+Estamos preparando dos opciones para la versión 0.1: revisión de errores y advertencias en DSDT y análisis de posibles mejoras en SSDT. La versión publicada aquí sigue siendo el prototipo.
 
 **¿Qué cambió en mi DSDT y por qué?** Este prototipo para macOS permite estudiar un diagnóstico de iASL, ver cómo se escribe una propuesta y decidir si merece la pena aceptarla.
 
@@ -22,7 +26,7 @@ Otra posibilidad es comparar la tabla original de un equipo con una versión pre
 
 Por ejemplo, si un parche cambia una llamada a un método, el informe debería mostrar ambas versiones, localizar la definición del método en las tablas ACPI disponibles y señalar si hay evidencia suficiente para justificar el cambio. Si falta una SSDT, esa duda debe quedar visible.
 
-**La auditoría todavía es una propuesta.** Hemos pausado el desarrollo para escuchar a la comunidad. [Cuéntanos qué revisarías primero](https://github.com/kaoskinkae/DSDT-Teacher/issues/1) y qué información necesitarías para decidir si conservar un cambio. Puedes describir el caso sin publicar tablas privadas ni identificadores del equipo.
+**La auditoría todavía es una propuesta.** Seguimos recogiendo propuestas de la comunidad. [Cuéntanos qué revisarías primero](https://github.com/kaoskinkae/DSDT-Teacher/issues/1) y qué información necesitarías para decidir si conservar un cambio. Puedes describir el caso sin publicar tablas privadas ni identificadores del equipo.
 
 ## Prueba la primera lección
 
@@ -48,6 +52,6 @@ La lección guiada reconoce un caso concreto de `GPLD`. Prueba una llamada con d
 
 DSDT-Teacher is a macOS teaching prototype. Open the fictional sample above, inspect the first iASL error and replay a proposed edit before accepting or discarding it. Only one guided pattern is implemented. The example is intentionally invalid and must never be deployed.
 
-**Did the lesson help you explain the edit and decide what to verify?** Even if you no longer edit a full DSDT, we would like to know which SSDT you would like to review or improve step by step. SSDT lessons and audits of pre-patched DSDTs are both proposals. We would compare the original and modified tables from the same machine, explain each edit and flag missing evidence. Development is paused while we gather [community feedback](https://github.com/kaoskinkae/DSDT-Teacher/issues/1).
+**Did the lesson help you explain the edit and decide what to verify?** Even if you no longer edit a full DSDT, we would like to know which SSDT you would like to review or improve step by step. SSDT lessons and audits of pre-patched DSDTs are both proposals. We would compare the original and modified tables from the same machine, explain each edit and flag missing evidence. Version 0.1 is under construction. We welcome [community feedback](https://github.com/kaoskinkae/DSDT-Teacher/issues/1).
 
 Created by [kaoskinkae](https://github.com/kaoskinkae) with coding assistance from Codex.
