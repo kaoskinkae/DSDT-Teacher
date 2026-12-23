@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="160" viewBox="0 0 1120 160">
+<defs><linearGradient id="sky"><stop stop-color="#08192d"/><stop offset="1" stop-color="#174569"/></linearGradient><pattern id="tape" width="36" height="12" patternUnits="userSpaceOnUse"><path d="M0 12L12 0H30L18 12Z" fill="#ffc15b"/></pattern></defs>
+<rect width="1120" height="160" rx="18" fill="url(#sky)"/>
+<g font-family="Helvetica Neue,Arial,sans-serif"><text x="54" y="46" font-size="16" letter-spacing="4" fill="#6be7d6" font-weight="bold">DSDT / SSDT   ·   macOS</text><text x="52" y="99" font-size="46" fill="#ffc15b" font-weight="bold">EN CONSTRUCCIÓN</text><text x="55" y="130" font-size="17" fill="#d2e7f2">Versión 0.1 en desarrollo  ·  Under construction</text></g>
+<g fill="none" stroke-linejoin="round"><path stroke="#48879d" stroke-width="4" d="M802 144V36H997V144M867 36V144M932 36V144M802 72H997M802 108H997"/>
+<path stroke="#75dfd4" stroke-width="2" d="M739 144L804 108L739 72L804 36M934 36L869 72L934 108L869 144M739 36L802 16H997L934 36M739 72L802 52H997L934 72M739 108L802 88H997L934 108M934 144L997 124M804 36L867 16M869 36L932 16"/>
+<path stroke="#bceff2" stroke-width="5" d="M739 144V30M804 144V30M869 144V30M934 144V30M735 36H939M735 72H939M735 108H939M688 144H1050"/>
+<path stroke="#ffc15b" stroke-width="4" d="M656 144V27H675V144M655 28L675 51L656 74L675 97L656 120L675 144M603 28H726M613 28L664 7L721 28"/><path stroke="#ffc15b" stroke-width="2" d="M712 28V73L699 89M712 73L725 89"/><path stroke="#ffc15b" stroke-width="5" d="M687 89H737"/></g><rect x="54" y="148" width="520" height="12" fill="url(#tape)"/></svg>
