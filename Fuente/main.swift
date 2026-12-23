@@ -44,15 +44,15 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
  let status=label("Abre un archivo .dsl para empezar")
  var paths=[URL](),dirty=false
  func button(_ name:String,_ sel:Selector)->NSButton{NSButton(title:name,target:self,action:sel)}
-  lazy var teach=button("Primer error",#selector(analyze))
- let note=label("Profesor · Abre un DSDT y pulsa Primer error.")
+  lazy var teach=button("Analizar",#selector(analyze))
+ let note=label("Profesor · Abre un DSDT y pulsa Analizar.")
  var trial:NSRange?
  var speed=NSPopUpButton()
  var playing=false
  var timer:Timer?
  lazy var acceptButton=button("Aceptar cambio",#selector(acceptChange))
  lazy var cancelButton=button("Descartar",#selector(cancelChange))
- let proposal="Return (GPLD (One, 0x04))"
+ var proposal="Return (GPLD (One, 0x04))"
  var pending:NSRange?
  var before:NSAttributedString?
  var changed:NSRange { NSRange(location:pending!.location,length:proposal.utf16.count) }
@@ -88,7 +88,7 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
  @objc func cancelChange(){
     guard !busy,pending != nil,let old=before else{return}
     clearMarks();editors[1].textStorage?.replaceCharacters(in:changed,with:old);editors[1].indexLines()
-    finishReview();note.stringValue="Prueba descartada. Puedes volver a pulsar Primer error."
+    finishReview();note.stringValue="Prueba descartada. Puedes volver a pulsar Analizar."
  }
 
  var busy=false
@@ -101,7 +101,7 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
     if kept.contains(k){kept.remove(k)}else{kept.insert(k)}
     compileLesson(false)
  }
- func resetLesson(){clearMarks();keepButton.isHidden=true;currentKey=nil;note.textColor = .systemTeal;why.isEnabled=false;bubble.close();trial=nil;teach.title="Primer error";note.stringValue="Profesor · Pulsa Primer error para compilar la copia."}
+ func resetLesson(){mode.isEnabled=true;findings.isEnabled=true;audit=[];findings.removeAllItems();clearMarks();keepButton.isHidden=true;currentKey=nil;note.textColor = .systemTeal;why.isEnabled=false;bubble.close();trial=nil;teach.title="Analizar";note.stringValue="Profesor · Pulsa Analizar para compilar la copia."}
  @objc func analyze(){
     let e=editors[1]
     if busy {playing.toggle();teach.title=playing ? "Pausa":"Continuar";return}
@@ -111,17 +111,17 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
     }
     if let r=trial {
         guard NSMaxRange(r)<=editors[0].string.utf16.count,(editors[0].string as NSString).substring(with:r)==(e.string as NSString).substring(with:r) else{note.stringValue="El bloque original no coincide con la copia. Revisa las ediciones manuales.";return}
-        pending=r;before=e.textStorage!.attributedSubstring(from:r)
+        mode.isEnabled=false;findings.isEnabled=false;pending=r;before=e.textStorage!.attributedSubstring(from:r)
         clearMarks();note.textColor = .systemTeal;highlight(0,r);highlight(1,r)
         acceptButton.isHidden=true;cancelButton.isHidden=true
         trial=nil;busy=true;playing=true;teach.title="Pausa";header.arrangedSubviews.compactMap{$0 as? NSButton}.filter{$0 !== teach}.forEach{$0.isEnabled=false}
         e.isEditable=false
         let chars=Array(proposal)
         var k=0,ticks = -18
-        note.stringValue="Prueba provisional · Agrupamos One y 0x04 dentro de GPLD y cerramos Return. Falta confirmar la definición externa."
+        note.stringValue="Prueba provisional · Agrupamos One y el hexadecimal dentro de GPLD y cerramos Return. Falta confirmar la definición externa."
         timer=Timer.scheduledTimer(withTimeInterval:0.035,repeats:true){[self] t in
             guard playing else{return}
-            ticks+=1;if ticks < [8,4,2,1][speed.indexOfSelectedItem]{return};ticks=0
+            ticks+=1;if ticks < [40,16,8,4,2,1][speed.indexOfSelectedItem]{return};ticks=0
             if k==0 {e.layoutManager?.removeTemporaryAttribute(.backgroundColor,forCharacterRange:r)}
             e.textStorage?.replaceCharacters(in:k==0 ? r:NSRange(location:r.location+k,length:0),with:String(chars[k]))
             k+=1;e.setSelectedRange(NSRange(location:r.location+k,length:0));e.needsDisplay=true
@@ -137,10 +137,66 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
     }
     compileLesson(false)
  }
+ let mode=NSPopUpButton(), findings=NSPopUpButton()
+ var audit:[(Int,String,String)]=[]
+ func addFinding(_ line:Int,_ name:String,_ info:String){
+    audit.append((line,name,info))
+    findings.addItem(withTitle:"\(audit.count) · L\(line) · \(name)")
+ }
+ @objc func selectFinding(){
+    guard pending==nil,!busy,audit.indices.contains(findings.indexOfSelectedItem) else{return}
+    let (line,name,info)=audit[findings.indexOfSelectedItem]
+    if trial != nil && findings.indexOfSelectedItem==0 {return}
+    clearMarks();trial=nil;why.isEnabled=false;keepButton.isHidden=true;teach.title="Analizar"
+    note.stringValue="\(name) · \(info)"
+    note.textColor=name.hasPrefix("🔴") ? .systemRed : name.hasPrefix("🟡") ? .systemYellow : .systemTeal
+    let e=editors[1]
+    guard line>0,line<=e.starts.count else{return}
+    let r=(e.string as NSString).lineRange(for:NSRange(location:e.starts[line-1],length:0))
+    e.layoutManager?.addTemporaryAttribute(.backgroundColor,value:note.textColor!.withAlphaComponent(0.26),forCharacterRange:r)
+    e.setSelectedRange(NSRange(location:r.location,length:0));e.centerSelectionInVisibleArea(nil)
+ }
+ func scanSSDT(_ text:String){
+    let cleaned=text.replacingOccurrences(of:#"(?s)/\*.*?\*/|//[^\n]*|"[^"\n]*""#,with:"",options:.regularExpression)
+    let external=try! NSRegularExpression(pattern:#"(?m)^\s*External\s*\(\s*([^,\s)]+)"#,options:.caseInsensitive)
+    let n=cleaned as NSString
+    var names=Set<String>()
+    for m in external.matches(in:cleaned,range:NSRange(location:0,length:n.length)){
+        let path=n.substring(with:m.range(at:1))
+        names.insert(path.uppercased())
+    }
+    let raw=text as NSString
+    let regex=try! NSRegularExpression(pattern:#"(?s)/\*.*?\*/|//[^\n]*|"[^"\n]*"|\b(Scope|External|Method|OperationRegion|Device)\s*\(\s*([^,\s)]+)"#,options:.caseInsensitive)
+    var seen=Set<String>(),line=1
+    for m in regex.matches(in:text,range:NSRange(location:0,length:raw.length)){
+        guard m.range(at:1).location != NSNotFound else{continue}
+        while line<editors[1].starts.count && editors[1].starts[line]<=m.range.location{line+=1}
+        let kind=raw.substring(with:m.range(at:1)).uppercased(),path=raw.substring(with:m.range(at:2)).uppercased()
+        switch kind {
+        case "EXTERNAL":
+            if !seen.insert(path).inserted {addFinding(line,"External · "+path,"Nombre repetido. Compara los ámbitos y los tipos antes de unificar declaraciones.")}
+            else {addFinding(line,"External · "+path,"Comprueba que el objeto existe y que su tipo coincide con el de la tabla que lo define.")}
+        case "SCOPE": addFinding(line,"Scope · "+path,names.contains(path) ? "Hay un External con esa ruta. Verifica que el destino real del equipo coincide." : "Sin External con el mismo texto. Comprueba el ámbito relativo y si el destino está definido localmente o en otra tabla.")
+        case "OPERATIONREGION":addFinding(line,"Región · "+path,"Contrasta dirección y longitud con el firmware antes de evaluar posibles solapamientos.")
+        case "DEVICE":addFinding(line,"Device · "+path,"Comprueba que no exista ya otro dispositivo con esa ruta completa en el equipo.")
+        default:if path=="_STA" {addFinding(line,"Método _STA","Revisa qué dispositivos quedan visibles en cada rama y cómo cambia el resultado según el sistema.")}
+        }
+    }
+ }
+ @objc func changeMode(){
+    guard pending==nil else{return}
+    resetLesson()
+    if !paths.isEmpty {compileLesson(false)}
+ }
  func compileLesson(_ result:Bool){
     let e=editors[1]
-    guard !paths.isEmpty else{return}
+    guard !paths.isEmpty else{note.stringValue="Abre primero un archivo DSL o ASL.";return}
     do {
+        let ssdt=mode.indexOfSelectedItem==1
+        if !result {resetLesson()}
+        if e.string.range(of:#"(?i)\bInclude\s*\(|#\s*include"#,options:.regularExpression) != nil {note.stringValue="Se requiere una tabla autónoma sin Include.";return}
+        let signature=ssdt ? "SSDT":"DSDT"
+        guard e.string.range(of:"(?i)DefinitionBlock\\s*\\(\\s*\"[^\"]*\"\\s*,\\s*\""+signature+"\"",options:.regularExpression) != nil else{note.stringValue="La cabecera no corresponde al modo "+signature+". Selecciona la tabla correcta.";return}
         let dir=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
         defer{try? FileManager.default.removeItem(at:dir)}
@@ -148,7 +204,7 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
         try e.string.write(to:source,atomically:true,encoding:.utf8)
         let proc=Process(),pipe=Pipe()
         proc.executableURL=URL(fileURLWithPath:"/Applications/MaciASL.app/Contents/MacOS/iasl-stable")
-        proc.currentDirectoryURL=dir;proc.arguments=["teacher.dsl"];proc.standardError=pipe;proc.standardOutput=pipe
+        proc.currentDirectoryURL=dir;proc.arguments=["-p","teacher","teacher.dsl"];proc.standardError=pipe;proc.standardOutput=pipe
         try proc.run();let log=String(decoding:pipe.fileHandleForReading.readDataToEndOfFile(),as:UTF8.self);proc.waitUntilExit()
         let rx=try NSRegularExpression(pattern:#"teacher\.dsl[ \t]+(\d+):[^\n]*\n[ \t]*(Error|Warning)[ \t]+(\d+)[ \t]*-[ \t]*([^\n]*)"#)
         let ns=log as NSString
@@ -172,6 +228,12 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
         note.textColor = .systemTeal
         guard proc.terminationStatus==0 || !errors.isEmpty else{note.stringValue="La compilación falló. No se puede pasar a las advertencias.";return}
         if errors.isEmpty {kept.formIntersection(Set(warnings.map(key)))}
+        for h in (errors.isEmpty ? warnings : errors){
+            let code=field(h,3),desc=field(h,4).replacingOccurrences(of:"^",with:"")
+            let advice=["3115":"Identifica qué ruta acaba sin devolver valor. Comprueba qué espera quien invoca el método.","6126":"Revisa paréntesis, argumentos y cierres en la línea anterior. Corrige el primer fallo y recompila.","6084":"Comprueba la ruta y las dependencias externas antes de crear un objeto."][code] ?? "Revisa la declaración y sus referencias. Edita la copia y vuelve a analizar."
+            addFinding(Int(field(h,1)) ?? 1,(errors.isEmpty ? (kept.contains(key(h)) ? "🔵 ":"🟡 "):"🔴 ")+code,desc+" · "+advice)
+        }
+        if ssdt && errors.isEmpty {scanSSDT(e.string)}
         let red = !errors.isEmpty
         if !red {
             for h in warnings where kept.contains(key(h)){
@@ -183,9 +245,9 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
         let retained = !red && yellow.isEmpty && blue>0
         guard let hit=errors.first ?? yellow.first ?? warnings.first,let line=Int(field(hit,1)),line>0 else{
             teach.title="Compilar"
-            note.stringValue="Compilación sin errores ni advertencias de línea detectados.";return
+            note.stringValue=audit.isEmpty ? "Sin diagnósticos de línea detectados." : "Compilación limpia. Revisa las sugerencias del menú. Son comprobaciones manuales.";findings.selectItem(at:-1);return
         }
-        let code=field(hit,3)
+        findings.selectItem(at:(red ? errors:warnings).firstIndex(of:hit) ?? 0);let code=field(hit,3)
         let color:NSColor = red ? .systemRed : retained ? .systemBlue : .systemYellow
         note.textColor=color
         for editor in editors {
@@ -203,17 +265,20 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
             note.stringValue="0 errores · 🟡 \(yellow.count) pendientes · 🔵 \(blue) conservadas · Línea \(line) · \(code) · "+detail
             return
         }
-        teach.title="Primer error"
+        teach.title="Analizar"
         note.stringValue="🔴 \(errors.count) errores · Línea \(line) · Código \(code) · "+field(hit,4).replacingOccurrences(of:"^",with:"")
         guard line>=3,line<=e.starts.count,code=="6126",e.string.contains("External (GPLD, IntObj)") else{return}
         let block=NSRange(location:e.starts[line-3],length:(line<e.starts.count ? e.starts[line]:e.string.utf16.count)-e.starts[line-3])
         let sourceText=e.string as NSString
-        let pattern=#"Return \(GPLD\) /\* External reference \*/\s+One\s+0x04\s*$"#
+        let pattern=#"Return \(GPLD\) /\* External reference \*/\s+One\s+0x[0-9A-Fa-f]{2}\s*$"#
         let match=sourceText.substring(with:block).trimmingCharacters(in:.whitespacesAndNewlines)
         guard match.range(of:pattern,options:.regularExpression)?.lowerBound==match.startIndex else{return}
+        let value=String(match.suffix(4))
+        proposal="Return (GPLD (One, "+value+"))"
+        explanation.stringValue=reasons[max(0,languages.indexOfSelectedItem)].replacingOccurrences(of:"0x04",with:value)
         trial=sourceText.range(of:match,options:[],range:block);e.setSelectedRange(NSRange(location:trial!.location,length:0))
         teach.title="Probar cambio";why.isEnabled=true
-        note.stringValue="🔴 \(errors.count) errores · Línea \(line). Return termina antes de One y 0x04. GPLD figura como entero. Probaremos si encaja como método de dos argumentos. Es una hipótesis."
+        note.stringValue="🔴 \(errors.count) errores · Línea \(line). Return termina antes de One y el hexadecimal. GPLD figura como entero. Probaremos si encaja como método de dos argumentos. Es una hipótesis."
     } catch {note.stringValue="No se pudo compilar con iASL de MaciASL. "+error.localizedDescription}
  }
  let bubble=NSPopover()
@@ -250,7 +315,7 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
  @objc func updateWhy(){
     let i=languages.indexOfSelectedItem
     UserDefaults.standard.set(i,forKey:"lessonLanguage")
-    why.title=headings[i];explanation.stringValue=reasons[i]
+    why.title=headings[i];explanation.stringValue=reasons[i].replacingOccurrences(of:"0x04",with:String(proposal.dropLast(2).suffix(4)))
  }
  @objc func showWhy(){
     if bubble.isShown {bubble.close();return}
@@ -259,7 +324,7 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
  }
  func start(){
     setupWhy()
-    win.title="DSDT-Teacher";win.delegate=self;win.minSize=NSSize(width:800,height:450)
+    win.title="DSDT-Teacher 0.1 · Beta";win.delegate=self;win.minSize=NSSize(width:800,height:450)
     win.setFrame(win.frame.intersectionSizeLimited(),display:false);win.center()
     let menu=NSMenu()
     for (name,items) in [("DSDT-Teacher",[("Salir de DSDT-Teacher","terminate:","q")]),("Archivo",[("Abrir original…","original","o"),("Guardar copia…","save","s")]),("Edición",[("Deshacer","undo:","z"),("Rehacer","redo:","Z"),("Cortar","cut:","x"),("Copiar","copy:","c"),("Pegar","paste:","v"),("Seleccionar todo","selectAll:","a")])]{
@@ -273,7 +338,7 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
     let top=NSStackView(views:[icon,brand,NSView(),button("Abrir original…",#selector(original)),teach,acceptButton,cancelButton,button("Guardar copia…",#selector(save))])
     header=top;keepButton.isHidden=true;acceptButton.isHidden=true;cancelButton.isHidden=true
     for case let b as NSButton in top.arrangedSubviews{b.controlSize = .small;b.font = .systemFont(ofSize:11)}
-    speed.addItems(withTitles:["0,5×","1×","2×","4×"]);speed.selectItem(at:1);speed.controlSize = .small
+    speed.addItems(withTitles:["0,1×","0,25×","0,5×","1×","2×","4×"]);speed.selectItem(at:1);speed.controlSize = .small
     note.maximumNumberOfLines=2;note.lineBreakMode = .byWordWrapping;note.textColor = .systemTeal;note.heightAnchor.constraint(equalToConstant:32).isActive=true
     let main=NSStackView();main.distribution = .fillEqually;main.spacing=1
     for i in 0...1 {
@@ -290,10 +355,15 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
         titles[i].widthAnchor.constraint(lessThanOrEqualTo:col.widthAnchor).isActive=true
         main.addArrangedSubview(col)
     }
+    mode.addItems(withTitles:["DSDT · Corregir","SSDT · Mejorar"]);mode.target=self;mode.action = #selector(changeMode)
+    findings.target=self;findings.action = #selector(selectFinding)
+    let review=NSStackView(views:[mode,label("Diagnósticos y revisión"),findings])
+    findings.setContentHuggingPriority(.defaultLow,for:.horizontal)
+    findings.setContentCompressionResistancePriority(.defaultLow,for:.horizontal)
     let footer=NSStackView(views:[why,keepButton,status,NSView(),label("Velocidad"),speed])
-    let root=NSStackView(views:[top,main,note,footer]);root.orientation = .vertical;root.spacing=6;root.translatesAutoresizingMaskIntoConstraints=false
+    let root=NSStackView(views:[top,review,main,note,footer]);root.orientation = .vertical;root.spacing=6;root.translatesAutoresizingMaskIntoConstraints=false
     let v=win.contentView!;v.addSubview(root)
-    for row in [top,main,note,footer]{row.widthAnchor.constraint(equalTo:root.widthAnchor).isActive=true}
+    for row in [top,review,main,note,footer]{row.widthAnchor.constraint(equalTo:root.widthAnchor).isActive=true}
     NSLayoutConstraint.activate([root.topAnchor.constraint(equalTo:v.topAnchor,constant:10),root.bottomAnchor.constraint(equalTo:v.bottomAnchor,constant:-12),root.leadingAnchor.constraint(equalTo:v.leadingAnchor,constant:12),root.trailingAnchor.constraint(equalTo:v.trailingAnchor,constant:-12)])
     win.makeKeyAndOrderFront(nil);app.activate(ignoringOtherApps:true)
  }
@@ -312,6 +382,7 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
             let e=editors[i];e.textStorage?.setAttributedString(attr);e.indexLines();e.setSelectedRange(NSRange(location:0,length:0));e.scroll(.zero);e.undoManager?.removeAllActions()
             titles[i].stringValue=(i==0 ? "Original · Solo lectura" : "Modificación · Editable")+"   /   "+url.lastPathComponent
         }
+        mode.selectItem(at:text.range(of:#"(?i)DefinitionBlock\s*\(\s*"[^"]*"\s*,\s*"SSDT""#,options:.regularExpression) == nil ? 0:1)
         resetLesson();dirty=false;win.isDocumentEdited=false;update()
     }catch{NSAlert(error:error).runModal()}
  }
@@ -328,7 +399,7 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
  @objc func original(){if pending != nil || busy{return};choose(0)}
  @objc func compare(){choose(1)}
  @objc func save(){if pending != nil || busy{return}
-    let p=NSSavePanel();p.nameFieldStringValue="DSDT-copia.dsl"
+    let p=NSSavePanel();p.nameFieldStringValue=mode.indexOfSelectedItem==1 ? "SSDT-copia.dsl":"DSDT-copia.dsl"
     if p.runModal() == .OK,let url=p.url{
         if paths.contains(where:{$0.resolvingSymlinksInPath().path.caseInsensitiveCompare(url.resolvingSymlinksInPath().path) == .orderedSame}){status.stringValue="Elige otro nombre para proteger los archivos de entrada";return}
         do{try editors[1].string.write(to:url,atomically:true,encoding:.utf8);resetLesson();dirty=false;win.isDocumentEdited=false;update()}catch{NSAlert(error:error).runModal()}

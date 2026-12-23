@@ -12,7 +12,7 @@ cat > "$d/Info.plist" <<'PLIST'
 <key>CFBundleName</key><string>DSDT-Teacher</string>
 <key>CFBundleIconFile</key><string>App</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>0.1</string><key>CFBundleVersion</key><string>1</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST

@@ -1,0 +1,9 @@
+DSDT-Teacher 0.1 · Beta de prueba para macOS Intel
+Requiere /Applications/MaciASL.app/Contents/MacOS/iasl-stable.
+La app tiene firma local, sin notarización. Para compilarla en tu Mac con Swift ejecuta bash Fuente/build.sh desde esta carpeta.
+
+Abre Examples/DSDT-Lesson.dsl y pulsa Analizar. La lección GPLD es una hipótesis sobre una referencia externa mal desensamblada. Verifica la definición en las tablas originales antes de utilizar cualquier cambio. Elige 0,1× para cámara lenta o 0,25× para la velocidad inicial. Usa ¿Por qué?, Probar cambio y Repetir. Aceptar actualiza la izquierda en memoria. Guarda una copia aparte.
+
+Abre Examples/SSDT-Review.dsl y pulsa Analizar. En el menú de diagnósticos puedes consultar la advertencia y los puntos de revisión de rutas y objetos externos. Comprueba qué debe devolver TST0 cuando Arg0 es falso. Para practicar puedes añadir Return (Zero) después de la línea If dentro del método y volver a analizar. Ese valor solo ilustra el ejemplo.
+
+Los errores rojos tienen prioridad. El amarillo pide revisión. El azul conserva una advertencia durante la sesión. Las sugerencias SSDT son comprobaciones de texto y no verifican el firmware. Solo el patrón GPLD tiene reproducción guiada. Los demás cambios se hacen manualmente en la derecha. Archivos DSL/ASL autónomos, sin Include. No instales las tablas de ejemplo.

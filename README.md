@@ -4,7 +4,9 @@
 
 # DSDT-Teacher
 
-Estamos preparando dos opciones para la versión 0.1: revisión de errores y advertencias en DSDT y análisis de posibles mejoras en SSDT. La versión publicada aquí sigue siendo el prototipo.
+**[Descargar DSDT-Teacher 0.1 Beta · Mac Intel](https://github.com/kaoskinkae/DSDT-Teacher/releases/download/v0.1-beta/DSDT-Teacher-0.1.zip)** · [Notas y requisitos](https://github.com/kaoskinkae/DSDT-Teacher/releases/tag/v0.1-beta)
+
+Requiere MaciASL. Firma local, sin notarización. Incluye revisión de errores y advertencias en DSDT y sugerencias de revisión manual para SSDT. Prueba [SSDT-Review.dsl](Examples/SSDT-Review.dsl) con el botón **Analizar**.
 
 **¿Qué cambió en mi DSDT y por qué?** Este prototipo para macOS permite estudiar un diagnóstico de iASL, ver cómo se escribe una propuesta y decidir si merece la pena aceptarla.
 
@@ -14,7 +16,7 @@ Estamos preparando dos opciones para la versión 0.1: revisión de errores y adv
 
 Aunque ya no edites el DSDT completo, nos interesa tu opinión. [Prueba la primera lección](#prueba-la-primera-lección) y mira si, al terminar, puedes explicar con tus palabras **por qué se propone el cambio y qué comprobarías antes de aceptarlo**.
 
-Podríamos adaptar el profesor para revisar y mejorar SSDT. Por ejemplo, una lección podría mostrar cómo comprobar si la ruta de un dispositivo coincide con la del equipo y qué pasaría si apuntara a otro lugar.
+Podríamos ampliar las lecciones del profesor para revisar y mejorar SSDT. Por ejemplo, una lección podría mostrar cómo comprobar si la ruta de un dispositivo coincide con la del equipo y qué pasaría si apuntara a otro lugar.
 
 **[Deja tu opinión en el debate de la comunidad](https://github.com/kaoskinkae/DSDT-Teacher/issues/1)**. ¿Qué parte de la explicación mejorarías? ¿Qué caso de SSDT te gustaría resolver paso a paso?
 
@@ -37,8 +39,8 @@ bash Fuente/build.sh
 open DSDT-Teacher.app
 ```
 
-1. Pulsa **Abrir original** y elige [Examples/Lesson.dsl](Examples/Lesson.dsl). Es un ejemplo ficticio con errores intencionados para practicar.
-2. Pulsa **Primer error**. En **¿Por qué?** puedes leer la explicación en español, inglés, francés, italiano, alemán o portugués.
+1. Pulsa **Abrir original** y elige [Examples/DSDT-Lesson.dsl](Examples/DSDT-Lesson.dsl). Es un ejemplo ficticio con errores intencionados para practicar.
+2. Pulsa **Analizar**. En **¿Por qué?** puedes leer la explicación en español, inglés, francés, italiano, alemán o portugués.
 3. Pulsa **Probar cambio**. Ajusta la velocidad, pausa la escritura o repite la propuesta. El original permanece a la izquierda.
 4. **Descartar** restaura la copia. **Aceptar cambio** actualiza el panel izquierdo en memoria. Usa **Guardar copia** para conservar el trabajo en otro archivo.
 
@@ -52,6 +54,6 @@ La lección guiada reconoce un caso concreto de `GPLD`. Prueba una llamada con d
 
 DSDT-Teacher is a macOS teaching prototype. Open the fictional sample above, inspect the first iASL error and replay a proposed edit before accepting or discarding it. Only one guided pattern is implemented. The example is intentionally invalid and must never be deployed.
 
-**Did the lesson help you explain the edit and decide what to verify?** Even if you no longer edit a full DSDT, we would like to know which SSDT you would like to review or improve step by step. SSDT lessons and audits of pre-patched DSDTs are both proposals. We would compare the original and modified tables from the same machine, explain each edit and flag missing evidence. Version 0.1 is under construction. We welcome [community feedback](https://github.com/kaoskinkae/DSDT-Teacher/issues/1).
+**Did the lesson help you explain the edit and decide what to verify?** Even if you no longer edit a full DSDT, we would like to know which SSDT you would like to review or improve step by step. SSDT lessons and audits of pre-patched DSDTs are both proposals. We would compare the original and modified tables from the same machine, explain each edit and flag missing evidence. Beta 0.1 includes manual SSDT review prompts. We welcome [community feedback](https://github.com/kaoskinkae/DSDT-Teacher/issues/1).
 
 Created by [kaoskinkae](https://github.com/kaoskinkae) with coding assistance from Codex.
