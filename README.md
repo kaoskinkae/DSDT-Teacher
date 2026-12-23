@@ -12,6 +12,24 @@ Requiere MaciASL. Firma local, sin notarización. Incluye revisión de errores y
 
 ![Lección de ejemplo con el original en rojo y la propuesta en verde](Screenshots/Lesson.png)
 
+## Los tres pilares de DSDT-Teacher
+
+### 1. DSDT Cleaner · Corregir y aprender
+
+Primero se revisan los errores 🔴 y después las advertencias 🟡. El objetivo es explicar cada cambio, aplicarlo con tu aprobación y volver a compilar hasta resolver todo lo que pueda justificarse. Si una advertencia debe conservarse, puedes marcarla en azul 🔵 sin borrar código.
+
+**Disponible en parte en la beta 0.1.** Puedes analizar la tabla y editar la copia. La reproducción guiada se limita a determinados casos de `GPLD`.
+
+### 2. DSDT Auditor · Comparar dos versiones del mismo equipo
+
+**En proyecto.** A la izquierda irá el DSDT limpio de referencia y a la derecha el DSDT preparado por otra persona para el mismo equipo y versión de firmware. El informe mostrará qué se añadió, modificó o eliminó y qué efecto podría tener cada cambio.
+
+Mediremos por separado las líneas de código ASL y, cuando ambas tablas compilen, el tamaño del AML en bytes. Verás la diferencia absoluta y porcentual. Una tabla más pequeña puede haber perdido funciones, así que también habrá que revisar qué se ha eliminado.
+
+### 3. SSDT Analyzer · Revisar y mejorar SSDT
+
+**Disponible en parte en la beta 0.1.** El programa señala rutas, referencias externas y otros puntos que conviene contrastar con el equipo. La revisión es manual. Queremos incorporar la detección de redundancias y enseñar cómo probar cada mejora antes de aceptarla.
+
 ## ¿Te ayuda a aprender? ¿Lo aplicarías a los SSDT?
 
 Aunque ya no edites el DSDT completo, nos interesa tu opinión. [Prueba la primera lección](#prueba-la-primera-lección) y mira si, al terminar, puedes explicar con tus palabras **por qué se propone el cambio y qué comprobarías antes de aceptarlo**.
@@ -21,14 +39,6 @@ Podríamos ampliar las lecciones del profesor para revisar y mejorar SSDT. Por e
 **[Deja tu opinión en el debate de la comunidad](https://github.com/kaoskinkae/DSDT-Teacher/issues/1)**. ¿Qué parte de la explicación mejorarías? ¿Qué caso de SSDT te gustaría resolver paso a paso?
 
 [English · Share your feedback on the lesson and SSDT support](https://github.com/kaoskinkae/DSDT-Teacher/issues/1)
-
-## Otra propuesta para la comunidad · Auditorías de DSDT ya preparados
-
-Otra posibilidad es comparar la tabla original de un equipo con una versión preparada por terceros para ese mismo equipo. La auditoría debería explicar qué se añadió, eliminó o modificó, qué efecto se busca y qué falta comprobar.
-
-Por ejemplo, si un parche cambia una llamada a un método, el informe debería mostrar ambas versiones, localizar la definición del método en las tablas ACPI disponibles y señalar si hay evidencia suficiente para justificar el cambio. Si falta una SSDT, esa duda debe quedar visible.
-
-**La auditoría todavía es una propuesta.** Seguimos recogiendo propuestas de la comunidad. [Cuéntanos qué revisarías primero](https://github.com/kaoskinkae/DSDT-Teacher/issues/1) y qué información necesitarías para decidir si conservar un cambio. Puedes describir el caso sin publicar tablas privadas ni identificadores del equipo.
 
 ## Prueba la primera lección
 
