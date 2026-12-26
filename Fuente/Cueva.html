@@ -1,0 +1,66 @@
+<!doctype html><meta charset=utf-8><title>La cueva del pulpo</title>
+<style>body{margin:0;background:#021124;display:grid;place-items:center;height:100vh;overflow:hidden}canvas{width:min(480px,100vw,177.77vh);aspect-ratio:16/9}button{position:fixed;bottom:15px;right:18px;border:1px solid #9ff7ef66;background:#032033cc;color:#adfff7;border-radius:20px;padding:8px 16px;cursor:pointer}</style>
+<canvas width="1600" height="900" aria-label="El pulpo de DSDT-Teacher atrapa tres documentos y los devuelve al mar en verde"></canvas><button onclick="start=performance.now()">↻ Repetir</button>
+<script>
+const c=document.querySelector('canvas').getContext('2d'),{sin,cos,PI}=Math
+c.scale(2,2)
+let start=performance.now()
+function oval(x,y,w,h,color,angle=0){c.beginPath();c.ellipse(x,y,w,h,angle,0,2*PI);c.fillStyle=color;c.fill()}
+function gradient(x,y,z,w,...colors){let g=c.createLinearGradient(x,y,z,w);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
+function path(d,fill,stroke,width=1){let p=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(p)}if(stroke){c.lineCap='round';c.lineWidth=width;c.strokeStyle=stroke;c.stroke(p)}}
+function ease(v){v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)}
+const icons=["DSL_ICON_SOURCE","AML_ICON_SOURCE","ACPI_ICON_SOURCE"].map(src=>{let img=new Image();img.src=src;return img})
+function documento(x,y,s,label,col,t,dir){
+ c.save();c.translate(x,y);c.scale(s,s);c.rotate(.11*sin(t*2+y*.02))
+ const icon=icons[["DSL","AML","SSDT"].indexOf(label)]
+ c.shadowColor=col;c.shadowBlur=18
+ if(icon.naturalWidth)c.drawImage(icon,-37,-51,74,74)
+ c.shadowBlur=0
+  c.fillStyle='#051e36';c.beginPath();c.roundRect(-38,17,76,26,10);c.fill();c.strokeStyle=col;c.lineWidth=2;c.stroke()
+ c.textAlign='center';c.font='bold 19px Helvetica';c.fillStyle='#ffffff';c.fillText(label,0,37);c.restore()
+}
+function draw(now){
+ let t=Math.min(18,(now-start)/1000),u=now/1000
+ const phase=(a,b)=>ease((t-a)/(b-a))
+ c.fillStyle=gradient(0,0,0,450,'#128d9c','#09516d','#082853','#041426');c.fillRect(0,0,800,450)
+ for(let i=0;i<8;i++){let x=i*141+32*sin(u*.4+i);path('M'+x+' 0 l-210 365 h120 L'+(x+26)+' 0Z',gradient(0,0,0,300,'#b4fff51a','#9efffd00'))}
+ for(let i=0;i<105;i++)oval((i*149+u*5)%800,420-(i*87+u*6)%420,1,1,'#daffff4a')
+ for(let j=0;j<3;j++)for(let i=0;i<14;i++)oval(i*69,395+j*27,86,52+40*sin(i*8+j),'#08233d')
+ function kelp(x,y,h,color){for(let i=-2;i<3;i++){let w=i*13+sin(u+i+x)*8;path('M'+x+' '+y+'q'+(w-16)+' '+(-h*.4)+' '+w+' '+(-h+Math.abs(i)*16)+'q-4 35 '+(7-w)+' '+(h-Math.abs(i)*16),color)}}
+ for(let i=0;i<13;i++)kelp(i*77,391,100+45*cos(i),'#07505a')
+ oval(139,320,217,207,gradient(0,110,210,355,'#327889','#103452','#091c31'))
+ for(let i=0;i<=10;i++){let a=i*.26;oval(139+177*cos(a),317-184*sin(a),44+6*sin(i),39,gradient(0,105,80,330,'#348796','#11425b','#0c233f'),-a)}
+ oval(140,321,140,151,gradient(230,260,58,330,'#061329','#010817'))
+ path('M0 360 Q210 347 390 381 T800 354V450H0Z',gradient(0,350,0,450,'#22616b','#093044','#031426'))
+ for(let i=0;i<53;i++)oval(i*47%800,394+24*sin(i*13),3+i%11,3+i%5,i%2?'#0c3544':'#114456')
+ let out=phase(2,4.7)-phase(8,10.6),reach=phase(5,5.75)-phase(6.5,8),x=129+232*out,y=274-84*out+5*sin(u*2),size=.52+.48*out
+ let visible=phase(1.7,3)-phase(9.7,10.7)
+ let targets=[]
+ for(let i=0;i<3;i++){
+ let n=phase(.4+i*.65,5.5),grab=phase(6.5,8),fy=107+i*110+sin(u*3+i)*8,fx=920+i*54-([346,277,466][i])*n
+ let X=fx*(1-grab)+(x+56)*grab,Y=fy*(1-grab)+(y-28+i*50)*grab
+ targets.push([X,Y])
+ if(t<10.5)documento(X,Y,(1-.46*grab)*(1-phase(9,10.5)),['DSL','AML','SSDT'][i],i?'#ffbf35':'#ff5962',u,-1)
+ if(t>11){let p=phase(11+i*.5,16+i*.6);documento(135+783*p,228-130*p+i*105+10*sin(u*3+i),phase(11+i*.5,11.9+i*.5),['DSL','AML','SSDT'][i],'#3af5a1',u,1)}
+ }
+ c.save();c.translate(x,y);c.scale(size,size);c.globalAlpha=visible
+ for(let i=0;i<8;i++){
+ let a=i*13-44,b=i*32-100,d=61+20*sin(i*2+u*2),w=sin(i*4+u*2)*16
+ let arm=i>=5?reach:0
+ if(i>=5){let [tx,ty]=targets[i-5];b+=(tx-x-b-29)*arm;d+=(ty-y-d+9)*arm}
+ let curve='M'+a+' 8 C'+a+' 58 '+(b-36+w)+' '+(d+30)+' '+b+' '+d+' q22 -17 22 0'
+ path(curve,null,'#053d66',17);path(curve,null,gradient(0,0,0,90,'#affff0','#00ced1','#2888eb'),13)
+ }
+ oval(0,-17,62,64,gradient(-34,-83,21,30,'#d7fff8','#57ebdb','#0bc4d5','#057eb7'),-.28)
+ for(let i=0;i<4;i++)oval(-42+i*8,-32-i*6,3,4,'#16b6bf')
+ c.restore()
+ c.save();c.translate(x,y);c.scale(size,size);c.globalAlpha=phase(.3,1)-phase(10.3,11.2)
+ for(let i of [-4,34]){let h=1-.93*Math.pow(Math.max(0,cos(u*2.7)),90);oval(i,-18,13,16*h,'#dbfff9');oval(i+4,-17,8,11*h,'#052041');oval(i+6,-21,3,3*h,'white')}
+ path('M10 2 Q18 9 25 1',null,'#076081',3);c.restore()
+ for(let i=0;i<21;i++){let r=2+i%7,X=(i%2?184:690)+sin(i*34)*60+10*sin(i+u),Y=390-(i*83+u*(19+i))%410;c.beginPath();c.arc(X,Y,r,0,PI*2);c.strokeStyle='#98fcff77';c.lineWidth=1;c.stroke();oval(X-r*.34,Y-r*.48,r*.22,r*.14,'#dcffffbb')}
+ kelp(39,454,155,'#096664');kelp(758,472,182,'#087068');kelp(723,464,112,'#0c9a89')
+ c.save();c.globalAlpha=phase(12.5,14);c.textAlign='center';c.font='bold 34px Helvetica';c.fillStyle='#cefff7';c.fillText('ACPI bajo control',400,62+3*sin(u));c.restore()
+ requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)
+</script>

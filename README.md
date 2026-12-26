@@ -4,7 +4,7 @@
 
 # DSDT-Teacher
 
-**[Descargar DSDT-Teacher 0.1 Beta · Mac Intel](https://github.com/kaoskinkae/DSDT-Teacher/releases/download/v0.1-beta/DSDT-Teacher-0.1.zip)** · [Notas y requisitos](https://github.com/kaoskinkae/DSDT-Teacher/releases/tag/v0.1-beta)
+**[Descargar DSDT-Teacher 0.1.2 Beta · Mac Intel](https://github.com/kaoskinkae/DSDT-Teacher/releases/download/v0.1.2-beta/DSDT-Teacher-0.1.2-compacta.zip)** · [Notas y requisitos](https://github.com/kaoskinkae/DSDT-Teacher/releases/tag/v0.1.2-beta)
 
 Requiere MaciASL. Firma local, sin notarización. Incluye revisión de errores y advertencias en DSDT y sugerencias de revisión manual para SSDT. Prueba [SSDT-Review.dsl](Examples/SSDT-Review.dsl) con el botón **Analizar**.
 
@@ -18,7 +18,7 @@ Requiere MaciASL. Firma local, sin notarización. Incluye revisión de errores y
 
 Primero se revisan los errores 🔴 y después las advertencias 🟡. El objetivo es explicar cada cambio, aplicarlo con tu aprobación y volver a compilar hasta resolver todo lo que pueda justificarse. Si una advertencia debe conservarse, puedes marcarla en azul 🔵 sin borrar código.
 
-**Disponible en parte en la beta 0.1.** Puedes analizar la tabla y editar la copia. La reproducción guiada se limita a determinados casos de `GPLD`.
+**Disponible en parte en la beta 0.1.2.** Puedes analizar la tabla y editar la copia. La reproducción guiada se limita a determinados casos de `GPLD`, `SDSM` y `MDBG`.
 
 ### 2. DSDT Auditor · Comparar dos versiones del mismo equipo
 
@@ -28,7 +28,7 @@ Mediremos por separado las líneas de código ASL y, cuando ambas tablas compile
 
 ### 3. SSDT Analyzer · Revisar y mejorar SSDT
 
-**Disponible en parte en la beta 0.1.** El programa señala rutas, referencias externas y otros puntos que conviene contrastar con el equipo. La revisión es manual. Queremos incorporar la detección de redundancias y enseñar cómo probar cada mejora antes de aceptarla.
+**Disponible en parte en la beta 0.1.2.** El programa señala rutas, referencias externas y otros puntos que conviene contrastar con el equipo. La revisión es manual. Queremos incorporar la detección de redundancias y enseñar cómo probar cada mejora antes de aceptarla.
 
 ## ¿Te ayuda a aprender? ¿Lo aplicarías a los SSDT?
 
@@ -42,7 +42,9 @@ Podríamos ampliar las lecciones del profesor para revisar y mejorar SSDT. Por e
 
 ## Prueba la primera lección
 
-Necesitas macOS, las herramientas de desarrollo de Apple con Swift y MaciASL instalado en `/Applications/MaciASL.app`. La aplicación utiliza su compilador `Contents/MacOS/iasl-stable`. Desde la raíz del proyecto ejecuta lo siguiente.
+Necesitas macOS, las herramientas de desarrollo de Apple con Swift y MaciASL instalado en `/Applications/MaciASL.app`. La aplicación utiliza su compilador `Contents/MacOS/iasl-stable`. El ZIP de la beta ya incluye la aplicación y Sparkle. Si vienes de la 0.1, instala esta beta manualmente. Las siguientes actualizaciones se pueden buscar desde el menú DSDT-Teacher.
+
+Para recompilar desde el ZIP descomprimido ejecuta lo siguiente. Si usas el repositorio, define antes `SPARKLE_DIR` con la ruta absoluta de la carpeta que contiene `Sparkle.framework`.
 
 ```sh
 bash Fuente/build.sh
@@ -62,8 +64,8 @@ La lección guiada reconoce un caso concreto de `GPLD`. Prueba una llamada con d
 
 ## English
 
-DSDT-Teacher is a macOS teaching prototype. Open the fictional sample above, inspect the first iASL error and replay a proposed edit before accepting or discarding it. Only one guided pattern is implemented. The example is intentionally invalid and must never be deployed.
+DSDT-Teacher is a macOS teaching prototype. Open the fictional sample above, inspect the first iASL error and replay a proposed edit before accepting or discarding it. Guided edits cover selected GPLD, SDSM and MDBG patterns. The example is intentionally invalid and must never be deployed.
 
-**Did the lesson help you explain the edit and decide what to verify?** Even if you no longer edit a full DSDT, we would like to know which SSDT you would like to review or improve step by step. SSDT lessons and audits of pre-patched DSDTs are both proposals. We would compare the original and modified tables from the same machine, explain each edit and flag missing evidence. Beta 0.1 includes manual SSDT review prompts. We welcome [community feedback](https://github.com/kaoskinkae/DSDT-Teacher/issues/1).
+**Did the lesson help you explain the edit and decide what to verify?** Even if you no longer edit a full DSDT, we would like to know which SSDT you would like to review or improve step by step. SSDT lessons and audits of pre-patched DSDTs are both proposals. We would compare the original and modified tables from the same machine, explain each edit and flag missing evidence. Beta 0.1.2 includes manual SSDT review prompts. We welcome [community feedback](https://github.com/kaoskinkae/DSDT-Teacher/issues/1).
 
 Created by [kaoskinkae](https://github.com/kaoskinkae) with coding assistance from Codex.

@@ -1,3 +1,5 @@
+import WebKit
+import Sparkle
 import AppKit
 import UniformTypeIdentifiers
 let app = NSApplication.shared
@@ -37,6 +39,15 @@ class Editor:NSTextView {
 let fontForNumbers=NSFont.monospacedSystemFont(ofSize:10,weight:.regular)
 func label(_ str:String)->NSTextField{
  let l=NSTextField(labelWithString:str);l.font = .systemFont(ofSize:11,weight:.medium);l.lineBreakMode = .byTruncatingMiddle;return l
+}
+final class OctopusButton:NSImageView {
+ var hits=[TimeInterval]()
+ var show:(()->Void)?
+ override func mouseDown(with event:NSEvent){tap(event.timestamp)}
+ func tap(_ time:TimeInterval){
+    hits=hits.filter{time-$0<3};hits.append(time)
+    if hits.count==5 {hits.removeAll();show?()}
+ }
 }
 class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
  let win=NSWindow(contentRect:NSRect(x:0,y:0,width:1160,height:720),styleMask:[.titled,.resizable,.closable,.miniaturizable],backing:.buffered,defer:false)
@@ -118,7 +129,7 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
         e.isEditable=false
         let chars=Array(proposal)
         var k=0,ticks = -18
-        note.stringValue="Prueba provisional · Agrupamos One y el hexadecimal dentro de GPLD y cerramos Return. Falta confirmar la definición externa."
+        note.stringValue=reason
         timer=Timer.scheduledTimer(withTimeInterval:0.035,repeats:true){[self] t in
             guard playing else{return}
             ticks+=1;if ticks < [40,16,8,4,2,1][speed.indexOfSelectedItem]{return};ticks=0
@@ -146,7 +157,7 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
  @objc func selectFinding(){
     guard pending==nil,!busy,audit.indices.contains(findings.indexOfSelectedItem) else{return}
     let (line,name,info)=audit[findings.indexOfSelectedItem]
-    if trial != nil && findings.indexOfSelectedItem==0 {return}
+    if findings.indexOfSelectedItem==0 {compileLesson(false);return}
     clearMarks();trial=nil;why.isEnabled=false;keepButton.isHidden=true;teach.title="Analizar"
     note.stringValue="\(name) · \(info)"
     note.textColor=name.hasPrefix("🔴") ? .systemRed : name.hasPrefix("🟡") ? .systemYellow : .systemTeal
@@ -221,7 +232,7 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
         let yellow=warnings.filter{!kept.contains(key($0))}
         let blue=warnings.count-yellow.count
         if result{
-            note.stringValue="Prueba · \(errors.count) errores y \(warnings.count) advertencias. GPLD sigue sin verificar. Repite, acepta o descarta."
+            note.stringValue="Prueba · \(errors.count) errores y \(warnings.count) advertencias. Verifica la definición externa. Repite, acepta o descarta."
             return
         }
         clearMarks();keepButton.isHidden=true;currentKey=nil
@@ -267,18 +278,36 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
         }
         teach.title="Analizar"
         note.stringValue="🔴 \(errors.count) errores · Línea \(line) · Código \(code) · "+field(hit,4).replacingOccurrences(of:"^",with:"")
-        guard line>=3,line<=e.starts.count,code=="6126",e.string.contains("External (GPLD, IntObj)") else{return}
-        let block=NSRange(location:e.starts[line-3],length:(line<e.starts.count ? e.starts[line]:e.string.utf16.count)-e.starts[line-3])
+        guard line>=3,line<=e.starts.count else{return}
         let sourceText=e.string as NSString
-        let pattern=#"Return \(GPLD\) /\* External reference \*/\s+One\s+0x[0-9A-Fa-f]{2}\s*$"#
-        let match=sourceText.substring(with:block).trimmingCharacters(in:.whitespacesAndNewlines)
-        guard match.range(of:pattern,options:.regularExpression)?.lowerBound==match.startIndex else{return}
-        let value=String(match.suffix(4))
-        proposal="Return (GPLD (One, "+value+"))"
-        explanation.stringValue=reasons[max(0,languages.indexOfSelectedItem)].replacingOccurrences(of:"0x04",with:value)
-        trial=sourceText.range(of:match,options:[],range:block);e.setSelectedRange(NSRange(location:trial!.location,length:0))
-        teach.title="Probar cambio";why.isEnabled=true
-        note.stringValue="🔴 \(errors.count) errores · Línea \(line). Return termina antes de One y el hexadecimal. GPLD figura como entero. Probaremos si encaja como método de dos argumentos. Es una hipótesis."
+        let start=e.starts[line-3]
+        let local=NSRange(location:start,length:(line+2<e.starts.count ? e.starts[line+2]:sourceText.length)-start)
+        let patterns=[
+          ("SDSM",#"Return\s*\(SDSM\)\s*/\* External reference \*/\s+Arg0\s+Arg1\s+Arg2\s+Arg3\b"#,"Arg0, Arg1, Arg2, Arg3"),
+          ("MDBG",#"Return\s*\(MDBG\)\s*/\* External reference \*/\s+Arg0\b"#,"Arg0"),
+          ("GPLD",#"Return\s*\(GPLD\)\s*/\* External reference \*/\s+One\s+0x[0-9A-Fa-f]{2}\b"#,"One")]
+        for (symbol,pattern,args) in patterns {
+            let declaration="External ("+symbol+", IntObj)"
+            let ext=sourceText.range(of:declaration)
+            var target:NSRange
+            if code=="6126" {
+                target=sourceText.range(of:pattern,options:.regularExpression,range:local)
+                guard target.location != NSNotFound,target.location<e.starts[line-2],NSMaxRange(target)>=e.starts[line-2] else{continue}
+                let values=symbol=="GPLD" ? "One, "+String(sourceText.substring(with:target).suffix(4)):args
+                proposal="Return ("+symbol+" ("+values+"))"
+                reason="Return se cierra antes de recibir los argumentos. Probamos agrupar "+values+" en la llamada a "+symbol+". Confirma la firma del método en las tablas ACPI del equipo."
+            } else if code=="6086",ext.location != NSNotFound,sourceText.substring(with:sourceText.lineRange(for:NSRange(location:e.starts[line-1],length:0))).contains("Return ("+symbol+" (") {
+                target=ext;proposal="External ("+symbol+", MethodObj)"
+                reason=symbol+" figura como entero (IntObj), pero se invoca como método. Probamos MethodObj solo en la copia. Comprueba la definición real, los argumentos y el valor devuelto antes de usar este cambio."
+            } else {continue}
+            trial=target
+            for v in editors where NSMaxRange(target)<=v.string.utf16.count {
+                v.setSelectedRange(target);v.centerSelectionInVisibleArea(nil)
+            }
+            teach.title="Probar cambio";why.isEnabled=true;refreshExplanation()
+            note.stringValue="🔴 \(errors.count) · L\(line) · "+symbol+" · "+reason
+            return
+        }
     } catch {note.stringValue="No se pudo compilar con iASL de MaciASL. "+error.localizedDescription}
  }
  let bubble=NSPopover()
@@ -286,14 +315,32 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
  let languages=NSPopUpButton()
  let explanation=NSTextField(wrappingLabelWithString:"")
  let headings=["¿Por qué?","Why?","Pourquoi ?","Perché?","Warum?","Porquê?"]
- let reasons=[
- "Return se cierra antes de tiempo. One y 0x04 quedan sueltos. Por eso iASL marca 0x04.\n\nProbamos GPLD (One, 0x04) para pasarle los dos valores y devolver el resultado.\n\n¡Ojo! GPLD figura como entero. Hay que buscar su definición en las tablas ACPI y comprobar si acepta dos argumentos. Un error menos no lo demuestra.",
- "Return closes too early, leaving One and 0x04 on their own. That is why iASL flags 0x04.\n\nWe try GPLD (One, 0x04) to pass both values and return the result.\n\nCareful! GPLD is declared as an integer. Check its definition in the ACPI tables to see whether it takes two arguments. One fewer error does not prove it.",
- "Return se ferme trop tôt. One et 0x04 restent isolés. Voilà pourquoi iASL signale 0x04.\n\nOn essaie GPLD (One, 0x04) pour transmettre les deux valeurs et renvoyer le résultat.\n\nAttention ! GPLD est déclaré comme entier. Il faut vérifier dans les tables ACPI si sa définition accepte deux arguments. Une erreur de moins ne le prouve pas.",
- "Return si chiude troppo presto. One e 0x04 restano isolati. Per questo iASL segnala 0x04.\n\nProviamo GPLD (One, 0x04) per passare entrambi i valori e restituire il risultato.\n\nAttenzione! GPLD è dichiarato come intero. Cerca la sua definizione nelle tabelle ACPI e verifica se accetta due argomenti. Un errore in meno non lo dimostra.",
- "Return endet zu früh. One und 0x04 stehen einzeln da. Deshalb markiert iASL den Wert 0x04.\n\nMit GPLD (One, 0x04) übergeben wir testweise beide Werte und geben das Ergebnis zurück.\n\nAchtung! GPLD ist als Ganzzahl deklariert. Prüfe in den ACPI-Tabellen, ob die Definition zwei Argumente vorsieht. Ein Fehler weniger beweist das nicht.",
- "Return fecha cedo demais. One e 0x04 ficam isolados. Por isso, o iASL assinala 0x04.\n\nTestamos GPLD (One, 0x04) para passar os dois valores e devolver o resultado.\n\nAtenção! GPLD está declarado como inteiro. É preciso verificar nas tabelas ACPI se a definição aceita dois argumentos. Um erro a menos não comprova isso."
- ]
+ var reason=""
+ func refreshExplanation(){
+    let i=max(0,languages.indexOfSelectedItem)
+    if i==0 {explanation.stringValue=reason;return}
+    let ext=proposal.hasPrefix("External")
+    let items=ext ? ["","An integer is called as a method. Verify the actual external definition before changing its type.","Un entier est appelé comme méthode. Vérifiez la définition externe avant de modifier le type.","Un intero viene chiamato come metodo. Verifica la definizione esterna prima di cambiare tipo.","Eine Ganzzahl wird als Methode aufgerufen. Prüfe die externe Definition vor der Typänderung.","Um inteiro é chamado como método. Verifique a definição externa antes de mudar o tipo."] : ["","Return closes too early. Group the arguments and verify the external method signature.","Return se ferme trop tôt. Regroupez les arguments et vérifiez la signature de la méthode.","Return si chiude troppo presto. Raggruppa gli argomenti e verifica la firma del metodo.","Return endet zu früh. Prüfe die Argumente und die Methodensignatur.","Return fecha cedo demais. Agrupe os argumentos e verifique a assinatura do método."]
+    explanation.stringValue=items[i]+"\n\n"+proposal
+ }
+ lazy var updates=SPUStandardUpdaterController(startingUpdater:false,updaterDelegate:nil,userDriverDelegate:nil)
+ @objc func checkUpdates(){updates.checkForUpdates(nil)}
+ @objc func toggleDaily(_ item:NSMenuItem){
+    let u=updates.updater
+    u.automaticallyChecksForUpdates.toggle()
+    item.state=u.automaticallyChecksForUpdates ? .on:.off
+    if !u.automaticallyChecksForUpdates {u.automaticallyDownloadsUpdates=false}
+    syncUpdateMenu()
+ }
+ func syncUpdateMenu(){
+    let sub=app.mainMenu?.items.first?.submenu
+    sub?.items[1].state=updates.updater.automaticallyChecksForUpdates ? .on:.off
+    sub?.items[2].state=updates.updater.automaticallyDownloadsUpdates ? .on:.off
+ }
+ @objc func toggleDownload(){
+    let u=updates.updater
+    u.automaticallyChecksForUpdates=true;u.automaticallyDownloadsUpdates.toggle();syncUpdateMenu()
+ }
  func setupWhy(){
     why.isEnabled=false
     let vc=NSViewController()
@@ -315,16 +362,39 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
  @objc func updateWhy(){
     let i=languages.indexOfSelectedItem
     UserDefaults.standard.set(i,forKey:"lessonLanguage")
-    why.title=headings[i];explanation.stringValue=reasons[i].replacingOccurrences(of:"0x04",with:String(proposal.dropLast(2).suffix(4)))
+    why.title=headings[i];refreshExplanation()
  }
  @objc func showWhy(){
     if bubble.isShown {bubble.close();return}
     if busy && playing {analyze()}
     bubble.show(relativeTo:why.bounds,of:why,preferredEdge:.minY)
  }
+ var cave:NSWindow?
+ func openCave(){
+    guard let url=Bundle.main.url(forResource:"Cueva",withExtension:"html") else{return}
+    if busy && playing {analyze()}
+    if let w=cave {w.makeKeyAndOrderFront(nil);return}
+    let w=NSWindow(contentRect:NSRect(x:0,y:0,width:480,height:270),styleMask:[.titled,.closable,.resizable],backing:.buffered,defer:false)
+    w.isReleasedWhenClosed=false;w.title="DSDT-Teacher · La cueva del pulpo";w.contentAspectRatio=NSSize(width:16,height:9)
+    let web=WKWebView(frame:w.contentView!.bounds)
+    w.contentView=web;w.center();cave=w
+    NotificationCenter.default.addObserver(self,selector:#selector(closeCave),name:NSWindow.willCloseNotification,object:w)
+    w.makeKeyAndOrderFront(nil)
+    guard var html=try? String(contentsOf:url,encoding:.utf8) else{return}
+    for name in ["DSL","AML","ACPI"] {
+    if let icon=NSImage(contentsOfFile:"/Applications/MaciASL.app/Contents/Resources/"+name+".icns"),let data=icon.tiffRepresentation,let png=NSBitmapImageRep(data:data)?.representation(using:.png,properties:[:]){
+        html=html.replacingOccurrences(of:name+"_ICON_SOURCE",with:"data:image/png;base64,"+png.base64EncodedString())
+    }
+    }
+    web.loadHTMLString(html,baseURL:nil)
+ }
+ @objc func closeCave(_ n:Notification){
+    NotificationCenter.default.removeObserver(self,name:NSWindow.willCloseNotification,object:cave)
+    cave?.contentView=nil;cave=nil
+ }
  func start(){
     setupWhy()
-    win.title="DSDT-Teacher 0.1 · Beta";win.delegate=self;win.minSize=NSSize(width:800,height:450)
+    win.title="DSDT-Teacher 0.1.2 · Beta";win.delegate=self;win.minSize=NSSize(width:800,height:450)
     win.setFrame(win.frame.intersectionSizeLimited(),display:false);win.center()
     let menu=NSMenu()
     for (name,items) in [("DSDT-Teacher",[("Salir de DSDT-Teacher","terminate:","q")]),("Archivo",[("Abrir original…","original","o"),("Guardar copia…","save","s")]),("Edición",[("Deshacer","undo:","z"),("Rehacer","redo:","Z"),("Cortar","cut:","x"),("Copiar","copy:","c"),("Pegar","paste:","v"),("Seleccionar todo","selectAll:","a")])]{
@@ -332,7 +402,13 @@ class Teacher:NSObject,NSWindowDelegate,NSTextViewDelegate {
         for (t,s,k) in items {let item=sub.addItem(withTitle:t,action:NSSelectorFromString(s),keyEquivalent:k);if name=="Archivo"{item.target=self}}
     }
     app.mainMenu=menu
-    let icon=NSImageView();icon.image=Bundle.main.url(forResource:"Pulpo-blanco",withExtension:"svg").flatMap{NSImage(contentsOf:$0)};icon.imageScaling = .scaleProportionallyUpOrDown
+    let sub=menu.items[0].submenu!
+    for (i,pair) in [("Buscar actualizaciones…",#selector(checkUpdates)),("Buscar cada día",#selector(toggleDaily(_:))),("Descargar actualizaciones automáticamente",#selector(toggleDownload))].enumerated(){
+        sub.insertItem(withTitle:pair.0,action:pair.1,keyEquivalent:"",at:i).target=self
+    }
+    sub.insertItem(.separator(),at:3)
+    updates.startUpdater();syncUpdateMenu()
+    let icon=OctopusButton();icon.show={ [weak self] in self?.openCave() };icon.image=Bundle.main.url(forResource:"Pulpo-blanco",withExtension:"svg").flatMap{NSImage(contentsOf:$0)};icon.imageScaling = .scaleProportionallyUpOrDown
     icon.widthAnchor.constraint(equalToConstant:30).isActive=true;icon.heightAnchor.constraint(equalToConstant:30).isActive=true
     let brand=label("DSDT-Teacher");brand.font = .boldSystemFont(ofSize:14)
     let top=NSStackView(views:[icon,brand,NSView(),button("Abrir original…",#selector(original)),teach,acceptButton,cancelButton,button("Guardar copia…",#selector(save))])
